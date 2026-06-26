@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Biblioteca — Juan Gabriel Bueno Jaramillo</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --ink:#0d1117;--surface:#161b22;--card:#1e242d;--card2:#252c38;
+    --gold:#e6b455;--gold2:#c9973e;--text:#e6edf3;--muted:#8b949e;--subtle:#3d444d;
+    --green:#56d364;--blue:#58a6ff;--red:#f85149;
+    --font-book:'Georgia',serif;--font-ui:'Inter',system-ui,sans-serif;
+    --r:10px;
+  }
+  body{background:var(--ink);color:var(--text);font-family:var(--font-ui);min-height:100vh}
+  .app{max-width:680px;margin:0 auto;padding:0 0 3rem}
+
+  .topbar{background:var(--surface);border-bottom:1px solid var(--subtle);padding:0.75rem 1.25rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+  .brand{font-family:var(--font-book);font-size:1.05rem;color:var(--gold);letter-spacing:0.02em}
+  .brand span{font-size:0.7rem;display:block;color:var(--muted);font-family:var(--font-ui);letter-spacing:0.05em;text-transform:uppercase;margin-top:1px}
+  .nav-tabs{display:flex;gap:4px;background:var(--card);border-radius:8px;padding:3px}
+  .tab{border:none;background:transparent;color:var(--muted);font-size:12px;padding:5px 10px;border-radius:6px;cursor:pointer;font-family:var(--font-ui);transition:all 0.15s;white-space:nowrap}
+  .tab.active{background:var(--gold);color:#0d1117;font-weight:600}
+  .tab:hover:not(.active){color:var(--text);background:var(--card2)}
+
+  .page{display:none;padding:1.25rem}
+  .page.active{display:block}
+
+  .sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+  .sec-head h2{font-family:var(--font-book);font-size:1.1rem;color:var(--text)}
+  .sec-head .badge{background:var(--gold);color:#0d1117;font-size:10px;padding:2px 8px;border-radius:20px;font-weight:700}
+
+  .hero{background:linear-gradient(135deg,var(--surface),var(--card));border:1px solid var(--subtle);border-radius:var(--r);padding:1.5rem;margin-bottom:1.5rem;position:relative;overflow:hidden}
+  .hero::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--gold),transparent)}
+  .hero-label{font-size:10px;text-transform:uppercase;letter-spacing:0.1em;color:var(--gold);margin-bottom:0.5rem}
+  .hero-quote{font-family:var(--font-book);font-size:1.05rem;color:var(--text);line-height:1.6;font-style:italic}
+  .hero-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:0.75rem;margin-top:1.25rem}
+  .hstat{text-align:center}
+  .hstat .n{font-size:1.6rem;font-weight:700;color:var(--gold);font-family:var(--font-book)}
+  .hstat .l{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em}
+
+  .book-card{background:var(--card);border:1px solid var(--subtle);border-radius:var(--r);padding:1rem 1.1rem;margin-bottom:0.65rem;cursor:pointer;transition:all 0.15s;display:flex;gap:0.9rem;align-items:flex-start}
+  .book-card:hover{background:var(--card2);border-color:var(--gold);transform:translateX(2px)}
+  .book-spine{width:40px;height:60px;border-radius:4px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:1.3rem}
+  .book-info{flex:1;min-width:0}
+  .book-title{font-family:var(--font-book);font-size:0.95rem;color:var(--text);margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .book-author{font-size:11px;color:var(--muted);margin-bottom:0.5rem}
+  .book-meta{display:flex;align-items:center;gap:0.5rem}
+  .status-pill{font-size:10px;padding:2px 8px;border-radius:20px;font-weight:600;letter-spacing:0.03em}
+  .s-reading{background:rgba(230,180,85,0.15);color:var(--gold)}
+  .s-done{background:rgba(86,211,100,0.15);color:var(--green)}
+  .s-pending{background:rgba(139,148,158,0.1);color:var(--muted)}
+
+  .dot-bar{display:flex;gap:2px;flex-wrap:wrap;margin-top:0.4rem}
+  .dot{width:5px;height:5px;border-radius:50%;background:var(--subtle);flex-shrink:0;transition:background 0.2s}
+  .dot.filled{background:var(--gold)}
+  .dot.filled.green{background:var(--green)}
+  .book-pct{font-size:10px;color:var(--muted);margin-left:auto}
+
+  .add-btn{background:var(--gold);color:#0d1117;border:none;border-radius:8px;padding:6px 14px;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font-ui)}
+  .add-btn:hover{background:var(--gold2)}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;margin-bottom:0.5rem}
+  .form-field{display:flex;flex-direction:column;gap:3px}
+  .form-field label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em}
+  .form-field input,.form-field select{background:var(--card);border:1px solid var(--subtle);border-radius:6px;color:var(--text);font-size:13px;padding:7px 10px;font-family:var(--font-ui);outline:none}
+  .form-field input:focus,.form-field select:focus{border-color:var(--gold)}
+  .form-field select option{background:var(--card);color:var(--text)}
+  .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:200;align-items:center;justify-content:center;padding:1rem}
+  .modal-overlay.open{display:flex}
+  .modal{background:var(--surface);border:1px solid var(--subtle);border-radius:var(--r);padding:1.5rem;width:100%;max-width:420px}
+  .modal h3{font-family:var(--font-book);font-size:1rem;color:var(--gold);margin-bottom:1rem}
+  .modal-btns{display:flex;gap:0.5rem;margin-top:1rem;justify-content:flex-end}
+  .btn-cancel{background:var(--card);border:1px solid var(--subtle);color:var(--muted);border-radius:6px;padding:6px 14px;font-size:12px;cursor:pointer;font-family:var(--font-ui)}
+  .btn-cancel:hover{color:var(--text)}
+
+  .back-btn{background:transparent;border:none;color:var(--muted);cursor:pointer;font-size:12px;padding:0;font-family:var(--font-ui);display:flex;align-items:center;gap:4px;margin-bottom:1rem}
+  .back-btn:hover{color:var(--gold)}
+  .detail-header{background:var(--card);border:1px solid var(--subtle);border-radius:var(--r);padding:1.25rem;margin-bottom:1rem}
+  .detail-emoji{font-size:2.5rem;margin-bottom:0.5rem}
+  .detail-title{font-family:var(--font-book);font-size:1.4rem;color:var(--text);margin-bottom:4px}
+  .detail-author{font-size:0.85rem;color:var(--muted);margin-bottom:1rem}
+  .detail-controls{display:grid;grid-template-columns:1fr 1fr;gap:0.75rem}
+  .dctl label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;display:block;margin-bottom:4px}
+  .dctl input,.dctl select{background:var(--card2);border:1px solid var(--subtle);border-radius:6px;color:var(--text);font-size:13px;padding:6px 9px;width:100%;font-family:var(--font-ui);outline:none}
+  .dctl input:focus,.dctl select:focus{border-color:var(--gold)}
+  .big-dot-bar{display:flex;gap:3px;flex-wrap:wrap;margin:1rem 0 0.5rem}
+  .bdot{width:8px;height:8px;border-radius:50%;background:var(--subtle);transition:background 0.15s}
+  .bdot.filled{background:var(--gold)}
+
+  .notes-panel{background:var(--card);border:1px solid var(--subtle);border-radius:var(--r);padding:1.1rem;margin-bottom:0.65rem}
+  .notes-panel h4{font-family:var(--font-book);font-size:0.9rem;color:var(--gold);margin-bottom:0.75rem;display:flex;align-items:center;gap:6px}
+  .note-field{width:100%;background:var(--card2);border:1px solid var(--subtle);border-radius:6px;color:var(--text);font-size:13px;padding:8px 10px;font-family:var(--font-ui);resize:vertical;min-height:60px;outline:none;line-height:1.5}
+  .note-field:focus{border-color:var(--gold)}
+  .note-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:3px;display:block}
+  .note-row{margin-bottom:0.6rem}
+  .save-note-btn{background:var(--gold);color:#0d1117;border:none;border-radius:6px;padding:5px 14px;font-size:12px;font-weight:700;cursor:pointer;margin-top:0.5rem;font-family:var(--font-ui)}
+  .save-note-btn:hover{background:var(--gold2)}
+
+  .stars{display:flex;gap:3px;margin-top:0.5rem}
+  .star{font-size:18px;cursor:pointer;color:var(--subtle);transition:color 0.1s}
+  .star.lit{color:var(--gold)}
+
+  .frase-card{background:var(--card);border-left:3px solid var(--gold);border-radius:0 8px 8px 0;padding:0.9rem 1rem;margin-bottom:0.65rem;border-top:1px solid var(--subtle);border-right:1px solid var(--subtle);border-bottom:1px solid var(--subtle)}
+  .frase-text{font-family:var(--font-book);font-size:0.92rem;font-style:italic;color:var(--text);line-height:1.6;margin-bottom:0.4rem}
+  .frase-meta{font-size:11px;color:var(--muted)}
+  .frase-add{background:var(--card);border:1px dashed var(--subtle);border-radius:var(--r);padding:1rem;margin-bottom:1rem}
+  .frase-add textarea{width:100%;background:transparent;border:none;color:var(--text);font-family:var(--font-book);font-size:0.9rem;font-style:italic;resize:none;outline:none;min-height:50px}
+  .frase-add-row{display:flex;gap:0.5rem;align-items:center;margin-top:0.5rem}
+  .frase-add select{background:var(--card2);border:1px solid var(--subtle);border-radius:6px;color:var(--text);font-size:12px;padding:4px 8px;flex:1;font-family:var(--font-ui);outline:none}
+  .frase-add button{background:var(--gold);color:#0d1117;border:none;border-radius:6px;padding:4px 14px;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font-ui)}
+  .frase-delete{float:right;background:none;border:none;color:var(--subtle);cursor:pointer;font-size:11px;padding:0;font-family:var(--font-ui)}
+  .frase-delete:hover{color:var(--red)}
+
+  .stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0.65rem;margin-bottom:1rem}
+  .stat-card{background:var(--card);border:1px solid var(--subtle);border-radius:var(--r);padding:1rem;text-align:center}
+  .stat-n{font-size:2rem;font-weight:700;color:var(--gold);font-family:var(--font-book)}
+  .stat-l{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;margin-top:2px}
+  .goal-item{background:var(--card);border:1px solid var(--subtle);border-radius:8px;padding:0.75rem 1rem;margin-bottom:0.5rem;display:flex;align-items:center;gap:0.75rem}
+  .goal-check{width:20px;height:20px;border-radius:50%;border:2px solid var(--subtle);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .goal-check.done{border-color:var(--green);background:rgba(86,211,100,0.1)}
+  .goal-check.done::after{content:'✓';color:var(--green);font-size:11px;font-weight:700}
+  .goal-text{font-size:13px;color:var(--text);flex:1}
+  .goal-pct{font-size:11px;color:var(--muted)}
+  .goal-bar{height:3px;background:var(--subtle);border-radius:2px;margin-top:0.35rem}
+  .goal-bar-fill{height:100%;border-radius:2px;background:var(--gold);transition:width 0.4s}
+  .calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:0.5rem}
+  .cal-day{width:100%;aspect-ratio:1;border-radius:3px;background:var(--subtle)}
+  .cal-day.read{background:var(--gold);opacity:0.7}
+  .cal-day.read.today{opacity:1;box-shadow:0 0 0 1px var(--gold)}
+  .cal-label{font-size:10px;color:var(--muted);margin-top:0.75rem;text-align:center}
+
+  .toast{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%) translateY(60px);background:var(--gold);color:#0d1117;padding:8px 20px;border-radius:30px;font-size:13px;font-weight:600;z-index:999;transition:transform 0.3s;font-family:var(--font-ui)}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+
+  .search-bar{background:var(--card);border:1px solid var(--subtle);border-radius:8px;color:var(--text);font-size:13px;padding:8px 12px;width:100%;font-family:var(--font-ui);outline:none;margin-bottom:1rem}
+  .search-bar:focus{border-color:var(--gold)}
+  .empty-msg{text-align:center;color:var(--muted);font-size:13px;padding:2rem;font-style:italic;font-family:var(--font-book)}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="topbar">
+    <div class="brand">Biblioteca
+      <span>Juan Gabriel Bueno Jaramillo</span>
+    </div>
+    <div class="nav-tabs">
+      <button class="tab active" onclick="showTab('biblioteca')"><i class="ti ti-books"></i> Libros</button>
+      <button class="tab" onclick="showTab('frases')"><i class="ti ti-quote"></i> Frases</button>
+      <button class="tab" onclick="showTab('estadisticas')"><i class="ti ti-chart-bar"></i> Stats</button>
+    </div>
+  </div>
+
+  <!-- BIBLIOTECA -->
+  <div id="page-biblioteca" class="page active">
+    <div class="hero">
+      <div class="hero-label">Mi biblioteca intelectual</div>
+      <div class="hero-quote">"Leer no es acumular libros; es construir criterio."</div>
+      <div class="hero-stats">
+        <div class="hstat"><div class="n" id="hs-terminados">0</div><div class="l">Terminados</div></div>
+        <div class="hstat"><div class="n" id="hs-paginas">0</div><div class="l">Páginas</div></div>
+        <div class="hstat"><div class="n" id="hs-iniciados">0</div><div class="l">En curso</div></div>
+      </div>
+    </div>
+    <div class="sec-head">
+      <h2>Mis libros</h2>
+      <button class="add-btn" onclick="openAddModal()"><i class="ti ti-plus"></i> Agregar</button>
+    </div>
+    <input class="search-bar" type="text" placeholder="Buscar libro o autor..." oninput="renderBooks(this.value)">
+    <div id="books-list"></div>
+  </div>
+
+  <!-- DETALLE -->
+  <div id="page-detail" class="page">
+    <button class="back-btn" onclick="showTab('biblioteca')"><i class="ti ti-arrow-left"></i> Volver</button>
+    <div id="detail-content"></div>
+  </div>
+
+  <!-- FRASES -->
+  <div id="page-frases" class="page">
+    <div class="sec-head"><h2>Frases favoritas</h2><span class="badge" id="frases-count">0</span></div>
+    <div class="frase-add">
+      <textarea id="frase-input" placeholder='"Escribe aquí la frase que quieres guardar..."'></textarea>
+      <div class="frase-add-row">
+        <select id="frase-libro-sel"></select>
+        <button onclick="addFrase()">Guardar</button>
+      </div>
+    </div>
+    <div id="frases-list"></div>
+  </div>
+
+  <!-- ESTADÍSTICAS -->
+  <div id="page-estadisticas" class="page">
+    <div class="sec-head"><h2>Estadísticas</h2></div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-n" id="s-terminados">0</div><div class="stat-l">Terminados</div></div>
+      <div class="stat-card"><div class="stat-n" id="s-paginas">0</div><div class="stat-l">Páginas</div></div>
+      <div class="stat-card"><div class="stat-n" id="s-leyendo">0</div><div class="stat-l">Leyendo</div></div>
+      <div class="stat-card"><div class="stat-n" id="s-autores">0</div><div class="stat-l">Autores</div></div>
+      <div class="stat-card"><div class="stat-n" id="s-frases">0</div><div class="stat-l">Frases</div></div>
+      <div class="stat-card"><div class="stat-n" id="s-notas">0</div><div class="stat-l">Notas</div></div>
+    </div>
+    <div class="sec-head" style="margin-top:0.5rem"><h2>Metas 2026</h2></div>
+    <div id="goals-list"></div>
+    <div class="sec-head" style="margin-top:1rem"><h2>Calendario de lectura</h2></div>
+    <div class="calendar-grid" id="cal-grid"></div>
+    <div class="cal-label">Últimos 28 días · <span style="color:var(--gold)">■</span> Día leído</div>
+  </div>
+</div>
+
+<!-- MODAL AGREGAR -->
+<div class="modal-overlay" id="add-modal">
+  <div class="modal">
+    <h3><i class="ti ti-book-2"></i> Agregar libro</h3>
+    <div class="form-row">
+      <div class="form-field" style="grid-column:1/-1"><label>Título</label><input id="f-titulo" type="text" placeholder="El nombre del libro"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-field"><label>Autor</label><input id="f-autor" type="text" placeholder="Apellido, Nombre"></div>
+      <div class="form-field"><label>Páginas totales</label><input id="f-paginas" type="number" placeholder="350" min="1"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-field"><label>Emoji del libro</label><input id="f-emoji" type="text" placeholder="📘" maxlength="2"></div>
+      <div class="form-field"><label>Estado</label>
+        <select id="f-estado">
+          <option value="pendiente">Por leer</option>
+          <option value="leyendo">Leyendo</option>
+          <option value="terminado">Terminado</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
+      <button class="add-btn" onclick="saveBook()">Guardar libro</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY='jgbj_biblioteca';
+const FRASES_KEY='jgbj_frases';
+const CAL_KEY='jgbj_calendar';
+
+let books=[], frases=[], readDays=new Set();
+
+function load(){
+  try{books=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]')}catch{books=[]}
+  try{frases=JSON.parse(localStorage.getItem(FRASES_KEY)||'[]')}catch{frases=[]}
+  try{readDays=new Set(JSON.parse(localStorage.getItem(CAL_KEY)||'[]'))}catch{readDays=new Set()}
+  if(books.length===0) seedBooks();
+}
+function save(){
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(books));
+  localStorage.setItem(FRASES_KEY,JSON.stringify(frases));
+  localStorage.setItem(CAL_KEY,JSON.stringify([...readDays]));
+}
+function seedBooks(){
+  books=[
+    {id:1,titulo:'Sapiens: De animales a dioses',autor:'Harari, Yuval Noah',paginas:496,paginaActual:148,estado:'leyendo',emoji:'📙',calificacion:0,notas:{principal:'',aprendi:'',acuerdo:'',desacuerdo:'',aplicar:''},reflexion:''},
+    {id:2,titulo:'El mundo de Sofía',autor:'Gaarder, Jostein',paginas:544,paginaActual:544,estado:'terminado',emoji:'📗',calificacion:5,notas:{principal:'Historia de la filosofía contada como novela',aprendi:'Los grandes filósofos y sus ideas',acuerdo:'La filosofía es para todos',desacuerdo:'',aplicar:'Cuestionar mis propias ideas más seguido'},reflexion:'Cambió mi forma de ver la historia del pensamiento humano.'},
+    {id:3,titulo:'El hombre en busca de sentido',autor:'Frankl, Viktor',paginas:176,paginaActual:0,estado:'pendiente',emoji:'📕',calificacion:0,notas:{principal:'',aprendi:'',acuerdo:'',desacuerdo:'',aplicar:''},reflexion:''}
+  ];
+  save();
+}
+
+function showTab(tab){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const btn=document.querySelector(`.tab[onclick*="${tab}"]`);
+  if(btn) btn.classList.add('active');
+  const pg=document.getElementById('page-'+tab);
+  if(pg) pg.classList.add('active');
+  if(tab==='biblioteca') renderBooks();
+  if(tab==='frases') renderFrases();
+  if(tab==='estadisticas') renderStats();
+}
+
+function makeDots(pct,n,green){
+  let html='<div class="dot-bar">';
+  const filled=Math.round(pct/100*n);
+  for(let i=0;i<n;i++) html+='<div class="dot'+(i<filled?' filled'+(green?' green':''):'')+'"></div>';
+  html+='</div>';return html;
+}
+function makeBigDots(pct,n){
+  let html='<div class="big-dot-bar">';
+  const filled=Math.round(pct/100*n);
+  for(let i=0;i<n;i++) html+='<div class="bdot'+(i<filled?' filled':'')+'"></div>';
+  html+='</div>';return html;
+}
+
+function renderBooks(q){
+  q=q||'';
+  const list=document.getElementById('books-list');
+  const q2=q.toLowerCase();
+  const filtered=books.filter(b=>b.titulo.toLowerCase().includes(q2)||b.autor.toLowerCase().includes(q2));
+  if(filtered.length===0){list.innerHTML='<div class="empty-msg">No hay libros. ¡Agrega el primero!</div>';updateHero();return;}
+  list.innerHTML=filtered.map(b=>{
+    const pct=b.paginas>0?Math.round(b.paginaActual/b.paginas*100):0;
+    const sc=b.estado==='leyendo'?'s-reading':b.estado==='terminado'?'s-done':'s-pending';
+    const sl=b.estado==='leyendo'?'Leyendo':b.estado==='terminado'?'Terminado':'Por leer';
+    const bg=b.estado==='terminado'?'rgba(86,211,100,0.1)':b.estado==='leyendo'?'rgba(230,180,85,0.1)':'rgba(139,148,158,0.07)';
+    return '<div class="book-card" onclick="openDetail('+b.id+')">'
+      +'<div class="book-spine" style="background:'+bg+'">'+( b.emoji||'📖')+'</div>'
+      +'<div class="book-info">'
+      +'<div class="book-title">'+b.titulo+'</div>'
+      +'<div class="book-author">'+b.autor+'</div>'
+      +'<div class="book-meta"><span class="status-pill '+sc+'">'+sl+'</span><span class="book-pct">'+pct+'%</span></div>'
+      +makeDots(pct,20,b.estado==='terminado')
+      +'</div></div>';
+  }).join('');
+  updateHero();
+}
+
+function updateHero(){
+  const term=books.filter(b=>b.estado==='terminado').length;
+  const leyendo=books.filter(b=>b.estado==='leyendo').length;
+  const pags=books.reduce(function(s,b){return s+b.paginaActual},0);
+  document.getElementById('hs-terminados').textContent=term;
+  document.getElementById('hs-paginas').textContent=pags.toLocaleString();
+  document.getElementById('hs-iniciados').textContent=leyendo;
+}
+
+function openDetail(id){
+  const b=books.find(function(x){return x.id===id});
+  if(!b) return;
+  const pct=b.paginas>0?Math.round(b.paginaActual/b.paginas*100):0;
+  document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('active')});
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active')});
+  document.getElementById('page-detail').classList.add('active');
+
+  let starsHtml='<div class="stars">';
+  for(let i=1;i<=5;i++) starsHtml+='<span class="star'+(i<=b.calificacion?' lit':'')+'" onclick="ratebook('+b.id+','+i+')">★</span>';
+  starsHtml+='</div>';
+
+  const noteLabels={principal:'Idea principal',aprendi:'¿Qué aprendí?',acuerdo:'¿Con qué estoy de acuerdo?',desacuerdo:'¿Con qué no estoy de acuerdo?',aplicar:'¿Cómo puedo aplicar esto?'};
+  const notesHtml=['principal','aprendi','acuerdo','desacuerdo','aplicar'].map(function(k){
+    return '<div class="note-row"><span class="note-label">'+noteLabels[k]+'</span>'
+      +'<textarea class="note-field" id="note-'+k+'" placeholder="Escribe aquí...">'+(b.notas[k]||'')+'</textarea></div>';
+  }).join('');
+
+  document.getElementById('detail-content').innerHTML=
+    '<div class="detail-header">'
+    +'<div class="detail-emoji">'+(b.emoji||'📖')+'</div>'
+    +'<div class="detail-title">'+b.titulo+'</div>'
+    +'<div class="detail-author">— '+b.autor+'</div>'
+    +'<div class="detail-controls">'
+    +'<div class="dctl"><label>Página actual</label><input type="number" value="'+b.paginaActual+'" min="0" max="'+b.paginas+'" onchange="updatePagina('+b.id+',this.value)"></div>'
+    +'<div class="dctl"><label>Total de páginas</label><input type="number" value="'+b.paginas+'" min="1" onchange="updateTotal('+b.id+',this.value)"></div>'
+    +'<div class="dctl"><label>Estado</label><select onchange="updateEstado('+b.id+',this.value)">'
+    +'<option value="pendiente"'+(b.estado==='pendiente'?' selected':'')+'>Por leer</option>'
+    +'<option value="leyendo"'+(b.estado==='leyendo'?' selected':'')+'>Leyendo</option>'
+    +'<option value="terminado"'+(b.estado==='terminado'?' selected':'')+'>Terminado</option>'
+    +'</select></div>'
+    +'<div class="dctl"><label>Calificación</label>'+starsHtml+'</div>'
+    +'</div>'
+    +makeBigDots(pct,40)
+    +'<div style="font-size:11px;color:var(--muted)">'+b.paginaActual+' de '+b.paginas+' páginas · '+pct+'%</div>'
+    +'</div>'
+    +'<div class="notes-panel"><h4><i class="ti ti-notebook"></i> Notas del capítulo</h4>'
+    +notesHtml
+    +'<button class="save-note-btn" onclick="saveNotes('+b.id+')">Guardar notas</button></div>'
+    +'<div class="notes-panel"><h4><i class="ti ti-brain"></i> Reflexión final</h4>'
+    +'<div class="note-row"><span class="note-label">¿Qué cambió en mi forma de pensar?</span>'
+    +'<textarea class="note-field" id="note-reflexion" placeholder="Escribe tu reflexión al terminar el libro...">'+(b.reflexion||'')+'</textarea></div>'
+    +'<button class="save-note-btn" onclick="saveReflexion('+b.id+')">Guardar reflexión</button></div>'
+    +'<div style="padding-bottom:0.5rem"><button style="background:transparent;border:1px solid rgba(248,81,73,0.3);color:var(--red);border-radius:6px;padding:5px 14px;font-size:11px;cursor:pointer;font-family:var(--font-ui)" onclick="deleteBook('+b.id+')">Eliminar libro</button></div>';
+
+  markReadToday();
+}
+
+function updatePagina(id,v){
+  const b=books.find(function(x){return x.id===id});if(!b)return;
+  b.paginaActual=Math.max(0,Math.min(parseInt(v)||0,b.paginas));
+  if(b.paginaActual>=b.paginas&&b.paginas>0) b.estado='terminado';
+  save();openDetail(id);
+}
+function updateTotal(id,v){
+  const b=books.find(function(x){return x.id===id});if(!b)return;
+  b.paginas=Math.max(1,parseInt(v)||1);
+  save();openDetail(id);
+}
+function updateEstado(id,v){
+  const b=books.find(function(x){return x.id===id});if(!b)return;
+  b.estado=v;
+  if(v==='terminado') b.paginaActual=b.paginas;
+  save();openDetail(id);
+}
+function ratebook(id,n){
+  const b=books.find(function(x){return x.id===id});if(!b)return;
+  b.calificacion=n;save();openDetail(id);
+}
+function saveNotes(id){
+  const b=books.find(function(x){return x.id===id});if(!b)return;
+  ['principal','aprendi','acuerdo','desacuerdo','aplicar'].forEach(function(k){
+    const el=document.getElementById('note-'+k);
+    if(el) b.notas[k]=el.value;
+  });
+  save();showToast('Notas guardadas ✓');
+}
+function saveReflexion(id){
+  const b=books.find(function(x){return x.id===id});if(!b)return;
+  const el=document.getElementById('note-reflexion');
+  if(el) b.reflexion=el.value;
+  save();showToast('Reflexión guardada ✓');
+}
+function deleteBook(id){
+  if(!confirm('¿Eliminar este libro?')) return;
+  books=books.filter(function(x){return x.id!==id});
+  save();showTab('biblioteca');
+}
+function markReadToday(){
+  const today=new Date().toISOString().slice(0,10);
+  readDays.add(today);save();
+}
+
+function openAddModal(){
+  document.getElementById('add-modal').classList.add('open');
+}
+function closeModal(){
+  document.getElementById('add-modal').classList.remove('open');
+}
+function saveBook(){
+  const titulo=document.getElementById('f-titulo').value.trim();
+  const autor=document.getElementById('f-autor').value.trim();
+  const paginas=parseInt(document.getElementById('f-paginas').value)||200;
+  const emoji=document.getElementById('f-emoji').value||'📘';
+  const estado=document.getElementById('f-estado').value;
+  if(!titulo){document.getElementById('f-titulo').focus();return;}
+  const id=Date.now();
+  books.push({id:id,titulo:titulo,autor:autor||'Autor desconocido',paginas:paginas,paginaActual:estado==='terminado'?paginas:0,estado:estado,emoji:emoji,calificacion:0,notas:{principal:'',aprendi:'',acuerdo:'',desacuerdo:'',aplicar:''},reflexion:''});
+  save();closeModal();
+  document.getElementById('f-titulo').value='';
+  document.getElementById('f-autor').value='';
+  document.getElementById('f-paginas').value='';
+  document.getElementById('f-emoji').value='';
+  renderBooks();
+  showToast('Libro agregado ✓');
+}
+
+function renderFrases(){
+  const list=document.getElementById('frases-list');
+  const sel=document.getElementById('frase-libro-sel');
+  sel.innerHTML=books.map(function(b){return '<option value="'+b.id+'">'+b.titulo.slice(0,30)+'</option>'}).join('');
+  document.getElementById('frases-count').textContent=frases.length;
+  if(frases.length===0){list.innerHTML='<div class="empty-msg">Aún no hay frases guardadas. ¡Anota las que te impacten!</div>';return;}
+  list.innerHTML=[...frases].reverse().map(function(f){
+    const b=books.find(function(x){return x.id===f.libroId});
+    return '<div class="frase-card">'
+      +'<button class="frase-delete" onclick="deleteFrase('+f.id+')"><i class="ti ti-x"></i></button>'
+      +'<div class="frase-text">"'+f.texto+'"</div>'
+      +'<div class="frase-meta">— '+(b?b.titulo:'Libro desconocido')+(b?' · '+b.autor:'')+'</div>'
+      +'</div>';
+  }).join('');
+}
+function addFrase(){
+  const txt=document.getElementById('frase-input').value.trim();
+  const libroId=parseInt(document.getElementById('frase-libro-sel').value);
+  if(!txt) return;
+  frases.push({id:Date.now(),texto:txt,libroId:libroId});
+  save();
+  document.getElementById('frase-input').value='';
+  renderFrases();
+  showToast('Frase guardada ✓');
+}
+function deleteFrase(id){
+  frases=frases.filter(function(f){return f.id!==id});save();renderFrases();
+}
+
+function renderStats(){
+  const term=books.filter(function(b){return b.estado==='terminado'}).length;
+  const leyendo=books.filter(function(b){return b.estado==='leyendo'}).length;
+  const pags=books.reduce(function(s,b){return s+b.paginaActual},0);
+  const autores=new Set(books.map(function(b){return b.autor})).size;
+  const totalNotas=books.reduce(function(s,b){return s+Object.values(b.notas).filter(function(v){return v.trim()}).length},0);
+  document.getElementById('s-terminados').textContent=term;
+  document.getElementById('s-paginas').textContent=pags.toLocaleString();
+  document.getElementById('s-leyendo').textContent=leyendo;
+  document.getElementById('s-autores').textContent=autores;
+  document.getElementById('s-frases').textContent=frases.length;
+  document.getElementById('s-notas').textContent=totalNotas;
+
+  const goals=[
+    {label:'Leer 12 libros en 2026',current:term,target:12},
+    {label:'Leer 5,000 páginas',current:pags,target:5000},
+    {label:'Guardar 20 frases favoritas',current:frases.length,target:20},
+    {label:'Terminar 3 libros de ingeniería',current:term,target:3}
+  ];
+  document.getElementById('goals-list').innerHTML=goals.map(function(g){
+    const pct=Math.min(100,Math.round(g.current/g.target*100));
+    const done=pct>=100;
+    return '<div class="goal-item">'
+      +'<div class="goal-check'+(done?' done':'')+'"></div>'
+      +'<div style="flex:1"><div class="goal-text">'+g.label+'</div>'
+      +'<div class="goal-bar"><div class="goal-bar-fill" style="width:'+pct+'%"></div></div></div>'
+      +'<div class="goal-pct">'+g.current+'/'+g.target+'</div></div>';
+  }).join('');
+
+  const grid=document.getElementById('cal-grid');
+  const today=new Date();
+  let html='';
+  for(let i=27;i>=0;i--){
+    const d=new Date(today);d.setDate(today.getDate()-i);
+    const ds=d.toISOString().slice(0,10);
+    const isRead=readDays.has(ds);
+    const isToday=i===0;
+    html+='<div class="cal-day'+(isRead?' read':'')+(isRead&&isToday?' today':'')+'"></div>';
+  }
+  grid.innerHTML=html;
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(function(){t.classList.remove('show')},2200);
+}
+
+load();
+renderBooks();
+</script>
+</body>
+</html>
